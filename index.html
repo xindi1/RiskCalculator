@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1b3d">
+  <title>Risk &amp; Target Calculator</title>
+  <style>
+    :root {
+      --bg: #f4f7ff;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --border: #e5e7eb;
+      --radius-lg: 14px;
+      --radius-sm: 999px;
+      --shadow: 0 10px 25px rgba(15,23,42,0.08);
+      --input-bg: #f9fafb;
+      --danger: #b91c1c;
+    }
+
+    html[data-theme="blue"] {
+      --bg: #0b1b3d;
+      --card-bg: #0f244f;
+      --text: #e5edff;
+      --muted: #a5b4fc;
+      --accent: #60a5fa;
+      --accent-soft: #122a63;
+      --border: #1f3a72;
+      --radius-lg: 14px;
+      --radius-sm: 999px;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.35);
+      --input-bg: #0b1b3d;
+      --danger: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 20px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    button {
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+    }
+
+    button:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-secondary {
+      background: var(--input-bg);
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fee2e2;
+    }
+
+    html[data-theme="blue"] .btn-danger {
+      background: #2b1111;
+      border-color: #7f1d1d;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--input-bg);
+      color: var(--text);
+      margin-bottom: 10px;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    html[data-theme="blue"] input[type="number"] {
+      background: #0b1b3d;
+      border-color: #284b8a;
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 8px;
+      margin: 6px 0 4px;
+    }
+
+    .buttons-row button {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .results {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .result-item span:first-child {
+      font-weight: 500;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .message {
+      font-size: 0.76rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .pct-section {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .pct-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .pct-row > div {
+      flex: 1;
+    }
+
+    .pct-output {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header-row">
+      <h1>Risk &amp; Target Calculator</h1>
+      <button id="themeBtn" class="btn-secondary" type="button">Theme: Light</button>
+    </div>
+
+    <div class="subtitle">
+      Position size, per-share risk, stop-loss, and profit target from capital, max risk, and target %.
+    </div>
+
+    <div class="pill-row">
+      <div class="pill">Uses max risk ($)</div>
+      <div class="pill">Stop from per-share risk</div>
+      <div class="pill">Target from % move</div>
+    </div>
+
+    <div id="msg" class="message">
+      Enter values and hit <strong>Calculate</strong>. No fields are pre-filled.
+    </div>
+
+    <div>
+      <label for="entryPrice">Entry Price ($)</label>
+      <input id="entryPrice" type="number" step="0.01" placeholder="e.g., 10.00" />
+
+      <label for="capital">Total Capital Allocated ($)</label>
+      <input id="capital" type="number" step="1" placeholder="e.g., 1500" />
+
+      <label for="maxRisk">Max Risk per Trade ($)</label>
+      <input id="maxRisk" type="number" step="0.01" placeholder="e.g., 40" />
+
+      <label for="targetPct">Desired Profit Target (%)</label>
+      <input id="targetPct" type="number" step="0.1" placeholder="e.g., 100" />
+
+      <div class="buttons-row">
+        <button id="calcBtn" class="btn-primary" type="button">Calculate</button>
+        <button id="resetBtn" class="btn-secondary" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="results" id="results" style="display:none;">
+      <div class="result-item">
+        <span>Position Size (shares):</span><span id="shares">0</span>
+      </div>
+      <div class="result-item">
+        <span>Per-Share Risk ($):</span><span id="perRisk">0.00</span>
+      </div>
+      <div class="result-item">
+        <span>Stop-Loss Price ($):</span><span id="stopPrice">0.00</span>
+      </div>
+      <div class="result-item">
+        <span>Target Price ($):</span><span id="targetPrice">0.00</span>
+      </div>
+      <div class="result-item">
+        <span>Estimated Profit ($):</span><span id="estProfit">0.00</span>
+      </div>
+      <div class="result-item">
+        <span>Estimated Loss ($):</span><span id="estLoss">0.00</span>
+      </div>
+      <div class="result-item">
+        <span>Risk-to-Reward:</span><span id="rrRatio">1 : 0.00</span>
+      </div>
+    </div>
+
+    <!-- Percent change helper -->
+    <div class="pct-section">
+      <div class="message" id="pctMsg">
+        Percent change helper (old → new):
+      </div>
+
+      <div class="pct-row">
+        <div>
+          <label for="oldValue">Old Value</label>
+          <input id="oldValue" type="number" step="0.01" placeholder="e.g., 10.00" />
+        </div>
+        <div>
+          <label for="newValue">New Value</label>
+          <input id="newValue" type="number" step="0.01" placeholder="e.g., 12.50" />
+        </div>
+      </div>
+
+      <div class="buttons-row" style="margin-top:4px; margin-bottom:4px;">
+        <button id="pctCalcBtn" class="btn-secondary" type="button">Calc % Change</button>
+      </div>
+
+      <div class="pct-output" id="pctOutput">Change: –</div>
+    </div>
+
+    <p class="muted">For educational purposes only — not trading advice.</p>
+  </div>
+</div>
+
+<script>
+  // ---- Theme logic (light / blue) ----
+  const THEME_KEY = 'riskTarget.theme';
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const btn = document.getElementById('themeBtn');
+    if (btn) {
+      btn.textContent = 'Theme: ' + (theme === 'blue' ? 'Blue' : 'Light');
+    }
+    localStorage.setItem(THEME_KEY, theme);
+  }
+
+  (function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY) || 'light';
+    setTheme(saved);
+    const btn = document.getElementById('themeBtn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        setTheme(current === 'light' ? 'blue' : 'light');
+      });
+    }
+  })();
+
+  // ---- Calculator logic ----
+  const calcBtn = document.getElementById('calcBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const entryPriceEl = document.getElementById('entryPrice');
+  const capitalEl = document.getElementById('capital');
+  const maxRiskEl = document.getElementById('maxRisk');
+  const targetPctEl = document.getElementById('targetPct');
+  const resultsEl = document.getElementById('results');
+  const sharesEl = document.getElementById('shares');
+  const perRiskEl = document.getElementById('perRisk');
+  const stopPriceEl = document.getElementById('stopPrice');
+  const targetPriceEl = document.getElementById('targetPrice');
+  const estProfitEl = document.getElementById('estProfit');
+  const estLossEl = document.getElementById('estLoss');
+  const rrRatioEl = document.getElementById('rrRatio');
+  const msgEl = document.getElementById('msg');
+
+  // Percent change helper elements
+  const oldValueEl = document.getElementById('oldValue');
+  const newValueEl = document.getElementById('newValue');
+  const pctCalcBtn = document.getElementById('pctCalcBtn');
+  const pctOutputEl = document.getElementById('pctOutput');
+  const pctMsgEl = document.getElementById('pctMsg');
+
+  function formatNum(num, decimals = 2) {
+    if (!isFinite(num)) return '0.00';
+    return parseFloat(num).toFixed(decimals);
+  }
+
+  function calculate() {
+    msgEl.classList.remove('error');
+
+    const entryPrice = parseFloat(entryPriceEl.value);
+    const capital = parseFloat(capitalEl.value);
+    const maxRisk = parseFloat(maxRiskEl.value);
+    const targetPct = parseFloat(targetPctEl.value);
+
+    if (!entryPrice || entryPrice <= 0 ||
+        !capital || capital <= 0 ||
+        !maxRisk || maxRisk <= 0 ||
+        !targetPct) {
+      msgEl.classList.add('error');
+      msgEl.textContent = 'Please provide positive values for entry, capital, max risk, and target %.';
+      resultsEl.style.display = 'none';
+      return;
+    }
+
+    const shares = Math.floor(capital / entryPrice);
+    if (shares <= 0) {
+      msgEl.classList.add('error');
+      msgEl.textContent = 'Capital is too small relative to entry price to buy at least 1 share.';
+      resultsEl.style.display = 'none';
+      return;
+    }
+
+    const perShareRisk = maxRisk / shares;
+    if (perShareRisk <= 0) {
+      msgEl.classList.add('error');
+      msgEl.textContent = 'Check your max risk; risk per share must be positive.';
+      resultsEl.style.display = 'none';
+      return;
+    }
+
+    const stopLossPrice = entryPrice - perShareRisk;
+    const targetPrice = entryPrice * (1 + targetPct / 100);
+
+    // Estimated P&L
+    const estimatedProfit = (targetPrice - entryPrice) * shares;
+    const estimatedLoss = (entryPrice - stopLossPrice) * shares;
+
+    // Risk-to-reward
+    const rr = estimatedProfit / maxRisk;
+    const rrStr = '1 : ' + formatNum(rr, 2);
+
+    sharesEl.textContent = shares;
+    perRiskEl.textContent = formatNum(perShareRisk);
+    stopPriceEl.textContent = formatNum(stopLossPrice);
+    targetPriceEl.textContent = formatNum(targetPrice);
+    estProfitEl.textContent = formatNum(estimatedProfit);
+    estLossEl.textContent = formatNum(estimatedLoss);
+    rrRatioEl.textContent = rrStr;
+
+    msgEl.textContent =
+      'Risking $' + formatNum(maxRisk) +
+      ' across ' + shares + ' share(s) → ~$' + formatNum(perShareRisk) +
+      ' per-share risk and a ' + formatNum(targetPct,1) + '% profit target.';
+
+    resultsEl.style.display = 'block';
+  }
+
+  function resetCalc() {
+    entryPriceEl.value = '';
+    capitalEl.value = '';
+    maxRiskEl.value = '';
+    targetPctEl.value = '';
+    resultsEl.style.display = 'none';
+    msgEl.classList.remove('error');
+    msgEl.textContent = 'Enter values and hit Calculate. No fields are pre-filled.';
+
+    // Reset extra outputs
+    estProfitEl.textContent = '0.00';
+    estLossEl.textContent = '0.00';
+    rrRatioEl.textContent = '1 : 0.00';
+
+    // Reset percent change helper too
+    oldValueEl.value = '';
+    newValueEl.value = '';
+    pctOutputEl.textContent = 'Change: –';
+    pctMsgEl.classList.remove('error');
+  }
+
+  function calcPercentChange() {
+    pctMsgEl.classList.remove('error');
+
+    const oldVal = parseFloat(oldValueEl.value);
+    const newVal = parseFloat(newValueEl.value);
+
+    if (!oldVal || !isFinite(oldVal)) {
+      pctMsgEl.classList.add('error');
+      pctMsgEl.textContent = 'Percent change helper (old → new): please enter a non-zero old value.';
+      pctOutputEl.textContent = 'Change: –';
+      return;
+    }
+
+    if (!newVal && newVal !== 0) {
+      pctMsgEl.classList.add('error');
+      pctMsgEl.textContent = 'Percent change helper (old → new): please enter a valid new value.';
+      pctOutputEl.textContent = 'Change: –';
+      return;
+    }
+
+    const pct = ((newVal - oldVal) / oldVal) * 100;
+    const sign = pct > 0 ? '+' : '';
+    pctOutputEl.textContent = 'Change: ' + sign + formatNum(pct, 2) + '%';
+    pctMsgEl.textContent = 'Percent change helper (old → new):';
+  }
+
+  calcBtn.addEventListener('click', calculate);
+  resetBtn.addEventListener('click', resetCalc);
+  pctCalcBtn.addEventListener('click', calcPercentChange);
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+</script>
+
+</body>
+</html>
